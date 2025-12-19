@@ -176,6 +176,7 @@ while running:
         snap_rect2.draw()
         rect.draw()
 
+
         # TODO: important: when a round is over, add: in_round = False
 
     # overlay draw
