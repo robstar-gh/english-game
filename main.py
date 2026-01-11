@@ -7,6 +7,12 @@ pygame.init()
 pygame.mixer.init()
 pygame.display.set_caption('Card Clash')
 
+# escape message
+hint_font = pygame.font.SysFont(None, 24)
+
+# Create esc menu Text
+hint_text = hint_font.render("esc for menu", True, (0, 0, 0))
+
 screen = pygame.display.set_mode((800, 600), pygame.RESIZABLE)
 clock = pygame.time.Clock()
 running = True
@@ -35,26 +41,41 @@ confirm_yes_was_hovered = False
 confirm_no_was_hovered = False
 
 base = os.path.dirname(__file__)
+# loading the background for the GAME 
+bg_img = pygame.image.load(os.path.join(base, "images", "bg.jpg")).convert()
 hover_snd = pygame.mixer.Sound(os.path.join(base, "sounds", "hover.mp3"))
 click_snd = pygame.mixer.Sound(os.path.join(base, "sounds", "click.mp3"))
 
+# load images 
+apple_img = pygame.image.load(os.path.join(base, "images", "apple.png")).convert_alpha()
+bucket_img = pygame.image.load(os.path.join(base, "images", "bucket.png")).convert_alpha()
 
 def create_game_objects():
     # reset snap slots (class variable)
     snap_slot._snapables.clear()
 
-    r = draggable(screen, 300, 200, 150, 100, "blue")
-    s1 = snap_slot(screen, 295, 450, 160, 110)
-    s2 = snap_slot(screen, 100, 450, 160, 110)
+    #r = draggable(screen, 300, 200, 150, 100, "blue")
+    #s1 = snap_slot(screen, 295, 450, 160, 110)
+    #s2 = snap_slot(screen, 100, 450, 160, 110)
+    #return r, s1, s2
+
+    r = draggable(screen, 300, 200, 150, 100, image=apple_img)
+    s1 = snap_slot(screen, 295, 450, 160, 110, image=bucket_img)
+    s2 = snap_slot(screen, 100, 450, 160, 110, image=bucket_img)
     return r, s1, s2
 
 
 def draw_confirm_return_to_menu():
     w, h = screen.get_size()
 
+
     overlay = pygame.Surface((w, h), pygame.SRCALPHA)
     overlay.fill((0, 0, 0, 150))
     screen.blit(overlay, (0, 0))
+
+    # align the bg to screen
+    bg_scaled = pygame.transform.smoothscale(bg_img, screen.get_size())
+    screen.blit(bg_scaled, (0, 0))
 
     box_w = int(w * 0.70)
     box_h = int(h * 0.38)
@@ -171,10 +192,17 @@ while running:
     if state == "menu":
         menu.draw()
     else:
-        screen.fill("white")
+        #screen.fill("white")
+        # load new background 
+        bg_scaled = pygame.transform.smoothscale(bg_img, screen.get_size())
+        screen.blit(bg_scaled, (0, 0))
+
         snap_rect1.draw()
         snap_rect2.draw()
         rect.draw()
+
+        # load the esc menu text
+        screen.blit(hint_text, (10, 10))
 
 
         # TODO: important: when a round is over, add: in_round = False
